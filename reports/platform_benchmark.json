@@ -1,0 +1,45 @@
+{
+  "simulation": {
+    "alerts": 150,
+    "completed": 1500,
+    "completed_per_second": 1233.3941039132835,
+    "deduplicated_retries": 150,
+    "elapsed_seconds": 1.216156292008236,
+    "flagged_checkins": 150,
+    "manual_review_assumption": "Manually inspect every completed check-in once. Prioritised comparison counts check-ins that emitted alerts, plus separate missed-submission work.",
+    "p50_service_ms": 0.300229003187269,
+    "p95_service_ms": 0.827083014883101,
+    "populated": 500,
+    "simulated_missing": 150
+  },
+  "workflow": {
+    "realtime_update_ms": 1257.7090420527384,
+    "portal_submission_completed": true,
+    "alert_resolved": true,
+    "patient_outcome_recorded": true,
+    "audit_rows_sampled": 100
+  },
+  "research_inference_ms": {
+    "p50": 21.673187497071922,
+    "p95": 30.09908297099173,
+    "p99": 30.09908297099173
+  },
+  "http_load": {
+    "requests": 180,
+    "errors": 0,
+    "concurrent_clients": 12,
+    "wall_seconds": 0.9257064999546856,
+    "telemetry_events": 600,
+    "mixed_telemetry_events_per_second": 648.1535994717232,
+    "overall_http_ms": {
+      "p50": 50.19241647096351,
+      "p95": 130.16837497707456,
+      "p99": 161.91733290906996
+    },
+    "telemetry_http_ms": {
+      "p50": 57.41031200159341,
+      "p95": 136.05450000613928,
+      "p99": 161.91733290906996
+    }
+  }
+}

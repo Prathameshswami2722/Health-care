@@ -1,0 +1,438 @@
+{
+  "dataset_sha256": "0689e7ec031237dc63031b938805c48377748761a3b26acab621567afa24df97",
+  "artifact_sha256": "1682debef70c7b3ca50d4e50423449e95f81dd41aec6a7e1159554c24a198d2e",
+  "model": "Gradient Boosting",
+  "trained_at": "2026-10-02T21:08:04.161802+00:00",
+  "source": "UCI Diabetes 130-US Hospitals (1999-2008)",
+  "features": [
+    "age",
+    "time_in_hospital",
+    "num_lab_procedures",
+    "num_procedures",
+    "num_medications",
+    "number_outpatient",
+    "number_emergency",
+    "number_inpatient",
+    "number_diagnoses",
+    "race",
+    "gender",
+    "admission_type",
+    "admission_source",
+    "discharge_disposition",
+    "primary_diagnosis",
+    "max_glu_serum",
+    "A1Cresult",
+    "insulin",
+    "change",
+    "diabetesMed"
+  ],
+  "cohort": {
+    "original_rows": 101766,
+    "excluded_leakage_rows": 2423,
+    "modeling_rows": 99343,
+    "unique_patients": 69990
+  },
+  "test_rows": 14849,
+  "test_patients": 10499,
+  "outer_split_rows": [
+    69519,
+    14975,
+    14849
+  ],
+  "metrics": {
+    "accuracy": 0.8249040339416795,
+    "precision": 0.22643746295198577,
+    "recall": 0.2277877161598092,
+    "f1": 0.22711058263971462,
+    "roc_auc": 0.651545371626375,
+    "threshold": 0.6283835688358392,
+    "true_negative": 11867,
+    "false_positive": 1305,
+    "false_negative": 1295,
+    "true_positive": 382,
+    "auprc": 0.19543044117894498,
+    "brier": 0.2225308875339605,
+    "specificity": 0.9009262071059824,
+    "sensitivity": 0.2277877161598092
+  },
+  "cluster_bootstrap_95": {
+    "roc_auc": [
+      0.6363303230512896,
+      0.6662912639632513
+    ],
+    "auprc": [
+      0.17905204586388807,
+      0.21680608933029694
+    ],
+    "brier": [
+      0.22012171473026432,
+      0.22526598704880907
+    ]
+  },
+  "bootstrap_replicates": 200,
+  "baseline": {
+    "always_negative_accuracy": 0.8870631018923834,
+    "constant_score": 0.11386815115292222,
+    "auprc": 0.11293689810761667,
+    "brier": 0.10018302238568089
+  },
+  "calibration": [
+    {
+      "mean_score": 0.25077633720997944,
+      "observed_fraction": 0.03838383838383838
+    },
+    {
+      "mean_score": 0.31476813702462425,
+      "observed_fraction": 0.06464646464646465
+    },
+    {
+      "mean_score": 0.3594775977873829,
+      "observed_fraction": 0.07946127946127945
+    },
+    {
+      "mean_score": 0.395857614828335,
+      "observed_fraction": 0.0734006734006734
+    },
+    {
+      "mean_score": 0.42885508293337943,
+      "observed_fraction": 0.09292929292929293
+    },
+    {
+      "mean_score": 0.4654781915613337,
+      "observed_fraction": 0.0977088948787062
+    },
+    {
+      "mean_score": 0.5112847321863003,
+      "observed_fraction": 0.13737373737373737
+    },
+    {
+      "mean_score": 0.5610269250847645,
+      "observed_fraction": 0.14545454545454545
+    },
+    {
+      "mean_score": 0.6114867071941796,
+      "observed_fraction": 0.16498316498316498
+    },
+    {
+      "mean_score": 0.6881686967031044,
+      "observed_fraction": 0.235016835016835
+    }
+  ],
+  "subgroups": [
+    {
+      "dimension": "gender",
+      "group": "Female",
+      "rows": 8002,
+      "positive": 917,
+      "auroc": 0.6603238137309151,
+      "auprc": 0.19885902443261957,
+      "brier": 0.22598670534346912
+    },
+    {
+      "dimension": "gender",
+      "group": "Male",
+      "rows": 6847,
+      "positive": 760,
+      "auroc": 0.6406515611354655,
+      "auprc": 0.19531819353347496,
+      "brier": 0.2184921181295954
+    },
+    {
+      "dimension": "race",
+      "group": "AfricanAmerican",
+      "rows": 2741,
+      "positive": 290,
+      "auroc": 0.6379598756313398,
+      "auprc": 0.15112982305469472,
+      "brier": 0.22255993083061512
+    },
+    {
+      "dimension": "race",
+      "group": "Caucasian",
+      "rows": 11164,
+      "positive": 1301,
+      "auroc": 0.6526499125646257,
+      "auprc": 0.2088183089080452,
+      "brier": 0.2248836043595883
+    },
+    {
+      "dimension": "race",
+      "group": "Hispanic",
+      "rows": 312,
+      "positive": 28,
+      "auroc": 0.6925301810865191,
+      "auprc": 0.2594822869056697,
+      "brier": 0.19857486482571013
+    },
+    {
+      "dimension": "race",
+      "group": "Other",
+      "rows": 214,
+      "positive": 16,
+      "auroc": 0.6906565656565656,
+      "auprc": 0.24209936824677813,
+      "brier": 0.19784062889118487
+    },
+    {
+      "dimension": "race",
+      "group": "Unknown",
+      "rows": 322,
+      "positive": 31,
+      "auroc": 0.5994900787052433,
+      "auprc": 0.1406931295325155,
+      "brier": 0.1897683898628206
+    }
+  ],
+  "reference": {
+    "age": 65.0,
+    "time_in_hospital": 4.0,
+    "num_lab_procedures": 44.0,
+    "num_procedures": 1.0,
+    "num_medications": 15.0,
+    "number_outpatient": 0.0,
+    "number_emergency": 0.0,
+    "number_inpatient": 0.0,
+    "number_diagnoses": 8.0,
+    "race": "Caucasian",
+    "gender": "Female",
+    "admission_type": "Emergency",
+    "admission_source": "Emergency Room",
+    "discharge_disposition": "Home",
+    "primary_diagnosis": "Circulatory",
+    "max_glu_serum": "Not tested",
+    "A1Cresult": "Not tested",
+    "insulin": "No",
+    "change": "No",
+    "diabetesMed": "Yes"
+  },
+  "numeric_ranges": {
+    "age": {
+      "min": 5.0,
+      "max": 95.0
+    },
+    "time_in_hospital": {
+      "min": 1.0,
+      "max": 14.0
+    },
+    "num_lab_procedures": {
+      "min": 1.0,
+      "max": 132.0
+    },
+    "num_procedures": {
+      "min": 0.0,
+      "max": 6.0
+    },
+    "num_medications": {
+      "min": 1.0,
+      "max": 81.0
+    },
+    "number_outpatient": {
+      "min": 0.0,
+      "max": 40.0
+    },
+    "number_emergency": {
+      "min": 0.0,
+      "max": 76.0
+    },
+    "number_inpatient": {
+      "min": 0.0,
+      "max": 21.0
+    },
+    "number_diagnoses": {
+      "min": 1.0,
+      "max": 16.0
+    }
+  },
+  "categories": {
+    "race": [
+      "AfricanAmerican",
+      "Asian",
+      "Caucasian",
+      "Hispanic",
+      "Other",
+      "Unknown"
+    ],
+    "gender": [
+      "Female",
+      "Male",
+      "Unknown"
+    ],
+    "admission_type": [
+      "Elective",
+      "Emergency",
+      "Newborn",
+      "Other / Unknown",
+      "Trauma Center",
+      "Urgent"
+    ],
+    "admission_source": [
+      "Birth / Newborn",
+      "Emergency Room",
+      "Other / Unknown",
+      "Physician / Clinic Referral",
+      "Transfer"
+    ],
+    "discharge_disposition": [
+      "Home",
+      "Left against medical advice",
+      "Other / Unknown",
+      "Still inpatient / expected return",
+      "Transferred to facility"
+    ],
+    "primary_diagnosis": [
+      "Circulatory",
+      "Diabetes",
+      "Digestive",
+      "Genitourinary",
+      "Injury",
+      "Missing",
+      "Musculoskeletal",
+      "Neoplasms",
+      "Other",
+      "Respiratory",
+      "Supplementary"
+    ],
+    "max_glu_serum": [
+      ">200",
+      ">300",
+      "Norm",
+      "Not tested"
+    ],
+    "A1Cresult": [
+      ">7",
+      ">8",
+      "Norm",
+      "Not tested"
+    ],
+    "insulin": [
+      "Down",
+      "No",
+      "Steady",
+      "Up"
+    ],
+    "change": [
+      "Ch",
+      "No"
+    ],
+    "diabetesMed": [
+      "No",
+      "Yes"
+    ]
+  },
+  "drift_reference": {
+    "age": {
+      "cuts": [
+        55.0,
+        65.0,
+        75.0
+      ],
+      "share": [
+        0.15933773500769574,
+        0.16898977258015793,
+        0.2248018527309081,
+        0.44687063968123825
+      ]
+    },
+    "time_in_hospital": {
+      "cuts": [
+        2.0,
+        3.0,
+        4.0,
+        7.0
+      ],
+      "share": [
+        0.1378184381248292,
+        0.17232698974381105,
+        0.17493059451373005,
+        0.3090665861131489,
+        0.2058573915044808
+      ]
+    },
+    "num_lab_procedures": {
+      "cuts": [
+        27.0,
+        40.0,
+        49.0,
+        60.0
+      ],
+      "share": [
+        0.19171737222917476,
+        0.20411686013895483,
+        0.20157079359599533,
+        0.19948503286871216,
+        0.20310994116716294
+      ]
+    },
+    "num_procedures": {
+      "cuts": [
+        0.0,
+        1.0,
+        3.0
+      ],
+      "share": [
+        0.0,
+        0.4613558883183015,
+        0.32593967116903294,
+        0.2127044405126656
+      ]
+    },
+    "num_medications": {
+      "cuts": [
+        9.0,
+        13.0,
+        17.0,
+        22.0
+      ],
+      "share": [
+        0.15299414548540688,
+        0.21871718522993713,
+        0.22629784663185604,
+        0.200621412851163,
+        0.20136940980163695
+      ]
+    },
+    "number_outpatient": {
+      "cuts": [
+        0.0
+      ],
+      "share": [
+        0.0,
+        1.0
+      ]
+    },
+    "number_emergency": {
+      "cuts": [
+        0.0
+      ],
+      "share": [
+        0.0,
+        1.0
+      ]
+    },
+    "number_inpatient": {
+      "cuts": [
+        0.0,
+        1.0
+      ],
+      "share": [
+        0.0,
+        0.666868050461025,
+        0.33313194953897496
+      ]
+    },
+    "number_diagnoses": {
+      "cuts": [
+        5.0,
+        7.0,
+        9.0
+      ],
+      "share": [
+        0.09798760051209023,
+        0.214142896186654,
+        0.20463470418159063,
+        0.4832347991196651
+      ]
+    }
+  },
+  "batch_inference_ms": 174.21804193872958
+}

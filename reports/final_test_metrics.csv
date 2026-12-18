@@ -1,0 +1,2 @@
+model,accuracy,precision,recall,f1,roc_auc,threshold,true_negative,false_positive,false_negative,true_positive
+Gradient Boosting,0.8249040339416795,0.22643746295198577,0.2277877161598092,0.22711058263971462,0.651545371626375,0.6283835688358392,11867,1305,1295,382

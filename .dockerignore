@@ -1,0 +1,10 @@
+**
+!requirements-platform.txt
+!caresentinel
+!caresentinel/**
+caresentinel/**/__pycache__
+!artifacts
+!artifacts/readmission_model.joblib
+!reports
+!reports/research_evaluation.json
+!reports/feature_importance.csv

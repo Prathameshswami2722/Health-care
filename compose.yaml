@@ -1,0 +1,22 @@
+services:
+  platform:
+    build: .
+    ports:
+      - "127.0.0.1:${CARESENTINEL_PORT:-8000}:8000"
+    environment:
+      CARESENTINEL_SECURE_COOKIE: "${CARESENTINEL_SECURE_COOKIE:-0}"
+    volumes:
+      - platform-data:/var/lib/caresentinel
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/ready', timeout=3).read()"]
+      interval: 10s
+      timeout: 5s
+      retries: 4
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m,mode=1777
+    restart: unless-stopped
+volumes:
+  platform-data:
