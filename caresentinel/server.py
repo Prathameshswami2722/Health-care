@@ -311,7 +311,7 @@ class SecurityHeaders:
 
 def prepare_store(store):
     store.migrate()
-    if os.getenv("VERCEL") and (demo_password := os.getenv("CARESENTINEL_DEMO_PASSWORD")):
+    if demo_password := os.getenv("CARESENTINEL_DEMO_PASSWORD"):
         from .cli import seed_demo
 
         try:
