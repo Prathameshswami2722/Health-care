@@ -309,10 +309,21 @@ class SecurityHeaders:
         await self.app(scope, receive, secured_send if scope["type"] == "http" else send)
 
 
+def prepare_store(store):
+    store.migrate()
+    if os.getenv("VERCEL") and (demo_password := os.getenv("CARESENTINEL_DEMO_PASSWORD")):
+        from .cli import seed_demo
+
+        try:
+            seed_demo(store, demo_password)
+        except Problem as exc:
+            log.error("Failed to seed demo users: %s", exc.message)
+
+
 def create_app(path=None):
     @asynccontextmanager
     async def lifespan(app):
-        await run_in_threadpool(app.state.store.migrate)
+        await run_in_threadpool(prepare_store, app.state.store)
         stop = Event()
 
         async def tick():
@@ -332,12 +343,13 @@ def create_app(path=None):
         with app.state.store.transaction(write=True) as db:
             db.execute("""UPDATE simulation_runs SET status='interrupted',finished=?
                           WHERE status IN ('running','paused')""", (stamp(),))
-        scheduler = asyncio.create_task(tick())
+        scheduler = None if os.getenv("VERCEL") else asyncio.create_task(tick())
         try:
             yield
         finally:
             stop.set()
-            await scheduler
+            if scheduler:
+                await scheduler
 
     all_routes = [Route(PREFIX + path, endpoint(entry), methods=[method]) for entry in API for path, method in [entry[:2]]]
 
@@ -354,8 +366,10 @@ def create_app(path=None):
                             Route("/docs", file("docs.html")), Route("/", file("index.html")),
                             Route("/app.js", file("app.js")), Route("/style.css", file("style.css")),
                             Route("/docs.js", file("docs.js"))], lifespan=lifespan)
-    app.state.store = Store(path or os.getenv("CARESENTINEL_DB", ".caresentinel/platform.db"))
-    app.state.secure = os.getenv("CARESENTINEL_SECURE_COOKIE", "0") == "1"
+    default_db = "/tmp/caresentinel/platform.db" if os.getenv("VERCEL") else ".caresentinel/platform.db"
+    app.state.store = Store(path or os.getenv("CARESENTINEL_DB", default_db))
+    default_secure = "1" if os.getenv("VERCEL") else "0"
+    app.state.secure = os.getenv("CARESENTINEL_SECURE_COOKIE", default_secure) == "1"
     app.state.rate = OrderedDict()
 
     app.add_middleware(SecurityHeaders)
