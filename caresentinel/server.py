@@ -5,6 +5,7 @@ import json
 import logging
 import os
 import re
+import secrets
 import sqlite3
 from collections import OrderedDict
 from contextlib import asynccontextmanager, suppress
@@ -20,7 +21,7 @@ from starlette.routing import Route, WebSocketRoute
 from starlette.websockets import WebSocketDisconnect
 
 from . import analytics, care, discharge, documents, fhir, protocols, research, simulation
-from .store import Problem, Store, audit, authenticate, login, row, session_key, stamp, uid
+from .store import Problem, Store, audit, authenticate, create_user, login, row, session_key, stamp, uid
 
 log = logging.getLogger("caresentinel")
 WEB = Path(__file__).with_name("web")
@@ -58,6 +59,8 @@ def observe(db, user, p, data):
 
 
 route("/auth/login", "POST", None, "Create an authenticated session", write=True, public=True, body=True, tags="Auth")
+route("/auth/demo", "GET", None, "Check public demo availability", public=True, tags="Auth")
+route("/auth/demo", "POST", None, "Create a private synthetic demo workspace", write=True, public=True, tags="Auth")
 route("/auth/me", "GET", identity, "Get current identity", tags="Auth")
 route("/auth/logout", "POST", user_logout, "Revoke the current session", write=True, tags="Auth")
 route("/users", "GET", lambda db,u,p,d: care.directory(db,u), "List eligible hospital users", tags="Admin")
@@ -156,6 +159,19 @@ async def json_body(request):
     return data
 
 
+def create_demo_session(db):
+    hospital = uid()
+    db.execute("INSERT INTO hospitals VALUES(?,?,1)", (hospital, "CareSentinel Demo Workspace"))
+    password = secrets.token_urlsafe(32)
+    username = f"guest.{hospital}.admin"
+    for role in ("admin", "doctor", "coordinator", "patient"):
+        create_user(db, hospital, f"guest.{hospital}.{role}", password, role)
+    user, token = login(db, username, password)
+    # Each reviewer starts with a small, reproducible synthetic scenario.
+    simulation.create(db, authenticate(db, token), {"population": 12, "rounds": 1, "seed": 42})
+    return user, token
+
+
 def endpoint(entry):
     path, method, handler, _, write, public, body, _ = entry
 
@@ -166,11 +182,12 @@ def endpoint(entry):
         try:
             if method != "GET" and not check_origin(request):
                 raise Problem(403, "Cross-origin writes are blocked")
-            if path in {"/auth/login", "/risk-assessments", "/documents/upload", "/telemetry/ingest"}:
+            if path in {"/auth/login", "/risk-assessments", "/documents/upload", "/telemetry/ingest"} or (path == "/auth/demo" and method == "POST"):
                 identity_key = request.client.host if request.client else "local"
                 if path == "/risk-assessments" and token:
                     identity_key = session_key(token)
-                quota = 12 if path == "/auth/login" else 30 if path != "/telemetry/ingest" else 240
+                quotas = {"/auth/login": 12, "/auth/demo": 4, "/telemetry/ingest": 240}
+                quota = quotas.get(path, 30)
                 rate_key = (path, identity_key)
                 elapsed = monotonic()
                 while state.rate and next(iter(state.rate.values()))[0] <= elapsed - 60:
@@ -190,7 +207,14 @@ def endpoint(entry):
                     if public:
                         from .store import string
 
-                        user, secret = login(db, string(payload, "username", 120), string(payload, "password", 250))
+                        if path == "/auth/demo":
+                            if method == "GET":
+                                return {"enabled": state.public_demo}
+                            if not state.public_demo:
+                                raise Problem(403, "Public demo access is disabled")
+                            user, secret = create_demo_session(db)
+                        else:
+                            user, secret = login(db, string(payload, "username", 120), string(payload, "password", 250))
                         response = JSONResponse(user)
                         response.set_cookie(COOKIE, secret, max_age=28800, samesite="strict", httponly=True,
                                             secure=state.secure, path="/")
@@ -371,6 +395,7 @@ def create_app(path=None):
     default_secure = "1" if os.getenv("VERCEL") else "0"
     app.state.secure = os.getenv("CARESENTINEL_SECURE_COOKIE", default_secure) == "1"
     app.state.rate = OrderedDict()
+    app.state.public_demo = os.getenv("CARESENTINEL_PUBLIC_DEMO") == "1"
 
     app.add_middleware(SecurityHeaders)
     return app

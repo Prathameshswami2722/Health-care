@@ -176,10 +176,26 @@ function menuGroups(role) {
 }
 
 function loginView() {
+  const demoButton = button("Explore interactive demo", async () => {
+    demoButton.disabled = true;
+    demoButton.textContent = "Preparing your demo…";
+    try {
+      await api("/auth/demo", "POST");
+      state.user = await api("/auth/me");location.hash="";route();connect();
+    } catch (error) {
+      say(error.message);
+      demoButton.disabled = false;
+      demoButton.textContent = "Explore interactive demo";
+    }
+  }, true);
+  const demo = el("div", {class:"actions"}, [demoButton, p("Start a private synthetic workspace without an account or password.","muted")]);
+  demo.style.display = "none";
+  api("/auth/demo").then(config => { demo.style.display = config.enabled ? "" : "none"; }).catch(() => {});
   root.replaceChildren(el("main",{class:"auth",id:"content"},[
     el("section",{class:"auth-about"},[brand(),el("div",{},[h(1,"Continuous care between visits"),
       p("Predict. Monitor. Intervene. Evaluate.")]),caption("Research platform for synthetic patient workflows")]),
     el("section",{class:"auth-panel"},card(null,null,h(1,"Sign in"),
+      demo,
       p("Use your hospital account to open your workspace.","muted"),
       form([field("username","Username","text",{required:true,autocomplete:"username"}),
         field("password","Password","password",{required:true,autocomplete:"current-password"})],"Sign in",async values=>{

@@ -99,6 +99,27 @@ class PlatformTests(unittest.IsolatedAsyncioTestCase):
                             {"condition": "heart_failure", "label": "Synthetic heart failure"})
         return p["id"], d["id"]
 
+    async def test_public_demo_creates_isolated_synthetic_workspaces(self):
+        first, second = Client(self.app), Client(self.app)
+        self.assertEqual(await self.call(first, "GET", "/auth/demo"), {"enabled": False})
+        await self.call(first, "POST", "/auth/demo", expected=403)
+        self.app.state.public_demo = True
+        self.assertEqual(await self.call(first, "GET", "/auth/demo"), {"enabled": True})
+        a = await self.call(first, "POST", "/auth/demo")
+        b = await self.call(second, "POST", "/auth/demo")
+        self.assertNotEqual(a["hospital_id"], b["hospital_id"])
+        self.assertNotEqual(a["hospital_id"], self.tenant)
+        identity = await self.call(first, "GET", "/auth/me")
+        self.assertEqual(identity["id"], a["id"])
+        self.assertTrue(identity["synthetic"])
+        self.assertEqual(identity["role"], "admin")
+        runs = await self.call(first, "GET", "/simulations")
+        self.assertEqual(len(runs), 1)
+        self.assertEqual(runs[0]["population"], 12)
+        foreign_runs = await self.call(second, "GET", "/simulations")
+        self.assertNotEqual(foreign_runs[0]["id"], runs[0]["id"])
+        self.assertEqual((await second.request("POST", "/api/v1/auth/demo", origin="https://other.example"))[0], 403)
+
     async def test_sessions_patient_scope_and_caregiver_revocation(self):
         p, _ = await self.patient()
         await self.call(self.foreign, "GET", f"/patients/{p}", expected=404)
